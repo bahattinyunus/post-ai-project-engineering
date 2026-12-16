@@ -1,0 +1,76 @@
+# =============================================================================
+# Arayüz Kontrol Dokümanı Şablonu (icd-contract.schema.yaml)
+# Post-AI Proje Mühendisliği — Contract-First ICD Şeması
+# =============================================================================
+# Alt sistemler arası güç, pinout, veri/API, zamanlama ve mekanik sınırları
+# makine okunabilir ve otomatik denetlenebilir biçimde kilitler.
+
+schema_version: "1.0.0"
+
+contract:
+  id: "ICD-001"
+  name: "Aviyonik <-> Güç Dağıtım & Telemetri Sözleşmesi"
+  version: "1.0.0"
+  status: "LOCKED"                   # DRAFT | REVIEW | LOCKED | DEPRECATED
+  owners:
+    provider: "SUB-POWER"
+    consumer: "SUB-AVIONICS"
+  change_control:
+    requires_both_owners: true
+    automated_guard: "labs/lab-03-icd-guard/icd_guard.py"
+
+# 1. Elektriksel & Güç Arayüzü
+electrical_interfaces:
+  - id: "PWR-BUS-5V"
+    provider: "SUB-POWER"
+    consumer: "SUB-AVIONICS"
+    connector: "JST-GH-4P"
+    voltage_nominal_v: 5.0
+    voltage_min_v: 4.75
+    voltage_max_v: 5.25
+    max_current_a: 3.0
+    ripple_max_mv: 50
+    pinout:
+      1: "VCC_5V"
+      2: "VCC_5V"
+      3: "GND"
+      4: "PWR_GOOD_SIG"
+
+# 2. Veri / Protokol / API Arayüzü
+data_interfaces:
+  - id: "DATA-TELEM-CAN"
+    provider: "SUB-AVIONICS"
+    consumer: "SUB-GCS"
+    protocol: "CAN-FD"
+    baud_rate_bps: 2000000
+    rate_hz_min: 50
+    max_latency_ms: 20
+    payload_schema:
+      required_fields:
+        - name: "timestamp_us"
+          type: "uint64"
+        - name: "roll_rad"
+          type: "float32"
+        - name: "pitch_rad"
+          type: "float32"
+        - name: "yaw_rad"
+          type: "float32"
+        - name: "battery_v"
+          type: "float32"
+        - name: "crc32"
+          type: "uint32"
+
+# 3. Mekanik & Termal Zarf
+mechanical_interfaces:
+  - id: "MECH-BAY-MAIN"
+    provider: "SUB-AIRFRAME"
+    consumer: "SUB-AVIONICS"
+    max_mass_g: 250.0
+    envelope_mm:
+      x_max: 120.0
+      y_max: 80.0
+      z_max: 35.0
+    mounting_pattern: "M3-100x60mm"
+    operating_temp_c:
+      min: -20.0
+      max: 65.0

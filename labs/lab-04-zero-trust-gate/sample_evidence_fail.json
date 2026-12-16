@@ -1,0 +1,30 @@
+{
+  "release_candidate": "v1.0.0-rc2-slop",
+  "commit_sha": "deadbeef",
+  "code_coverage_pct": 71.0,
+  "skipped_tests": 3,
+  "static_analysis": {
+    "critical_issues": 1,
+    "warnings": 9
+  },
+  "requirement_results": [
+    {
+      "req_id": "REQ-PWR-001",
+      "method": "UNIT_TEST",
+      "status": "PASSED",
+      "assertions_count": 0
+    },
+    {
+      "req_id": "REQ-AV-001",
+      "method": "SIL_SIM",
+      "status": "PASSED",
+      "assertions_count": 12
+    },
+    {
+      "req_id": "REQ-GCS-001",
+      "method": "UNIT_TEST",
+      "status": "FAILED",
+      "assertions_count": 4
+    }
+  ]
+}

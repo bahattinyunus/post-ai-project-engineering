@@ -1,0 +1,161 @@
+schema_version: "1.0.0"
+
+project:
+  id: "PRJ-UAV-TELEM"
+  name: "Otonom İHA Telemetri ve Uçuş Kontrol Alt Sistemi"
+  owner: "Sistem Mühendisliği Ekibi"
+  target_release: "v1.0.0"
+
+subsystems:
+  - id: "SUB-POWER"
+    name: "Güç Dağıtım Ünitesi (PDU)"
+    owner_human: "Donanım Lideri"
+    agent_cluster: "hw-design-agent"
+  - id: "SUB-AVIONICS"
+    name: "Uçuş Kontrol ve Aviyonik"
+    owner_human: "Aviyonik Lideri"
+    agent_cluster: "embedded-agent"
+  - id: "SUB-GCS"
+    name: "Yer Kontrol İstasyonu (GCS)"
+    owner_human: "Yazılım Lideri"
+    agent_cluster: "gcs-agent"
+  - id: "SUB-QA"
+    name: "SIL / HIL Doğrulama Tezgâhı"
+    owner_human: "Doğrulama Lideri"
+    agent_cluster: "verification-agent"
+
+requirements:
+  - id: "REQ-PWR-001"
+    title: "Regüle 5V Aviyonik Güç Beslemesi"
+    statement: "PDU, aviyonik kartına 5.0V ± %5 toleransla en az 3A sürekli akım sağlamalıdır (SHALL)."
+    normative_level: "SHALL"
+    risk_level: "CRITICAL"
+    subsystem: "SUB-POWER"
+    constraints:
+      - metric: "voltage_nominal"
+        operator: "=="
+        value: 5.0
+        unit: "V"
+      - metric: "max_current"
+        operator: ">="
+        value: 3.0
+        unit: "A"
+    verification:
+      method: "HIL_TEST"
+
+  - id: "REQ-AV-001"
+    title: "IMU Örnekleme ve Durum Kestirimi"
+    statement: "Aviyonik kontrolcü 200 Hz frekansında durum kestirimi yapmalıdır (SHALL)."
+    normative_level: "SHALL"
+    risk_level: "CRITICAL"
+    subsystem: "SUB-AVIONICS"
+    constraints:
+      - metric: "loop_frequency"
+        operator: ">="
+        value: 200
+        unit: "Hz"
+    verification:
+      method: "SIL_SIM"
+
+  - id: "REQ-COM-001"
+    title: "Uçtan Uca Telemetri Gecikmesi"
+    statement: "Telemetri paketleri en az 50 Hz frekansta ve <= 40 ms gecikmeyle GCS'ye ulaşmalıdır (SHALL)."
+    normative_level: "SHALL"
+    risk_level: "HIGH"
+    subsystem: "SUB-AVIONICS"
+    constraints:
+      - metric: "e2e_latency"
+        operator: "<="
+        value: 40
+        unit: "ms"
+      - metric: "telemetry_rate"
+        operator: ">="
+        value: 50
+        unit: "Hz"
+    verification:
+      method: "HIL_TEST"
+
+  - id: "REQ-GCS-001"
+    title: "Anlık Telemetri Görselleştirme ve Alarm"
+    statement: "GCS, düşük voltaj veya paket kaybı durumunda 200 ms içinde alarm üretmelidir (SHALL)."
+    normative_level: "SHALL"
+    risk_level: "MEDIUM"
+    subsystem: "SUB-GCS"
+    constraints:
+      - metric: "alarm_latency"
+        operator: "<="
+        value: 200
+        unit: "ms"
+    verification:
+      method: "UNIT_TEST"
+
+  - id: "REQ-MECH-001"
+    title: "Aviyonik Kütle Sınırı"
+    statement: "Aviyonik modülünün toplam kütlesi 250 g değerini aşmamalıdır (SHALL)."
+    normative_level: "SHALL"
+    risk_level: "HIGH"
+    subsystem: "SUB-AVIONICS"
+    constraints:
+      - metric: "module_mass"
+        operator: "<="
+        value: 250
+        unit: "g"
+    verification:
+      method: "INSPECTION"
+
+work_packages:
+  - id: "WBS-100"
+    title: "ICD Sözleşmelerinin Kilitlenmesi"
+    subsystem: "SUB-AVIONICS"
+    satisfies_reqs: ["REQ-PWR-001", "REQ-COM-001", "REQ-MECH-001"]
+    depends_on: []
+    estimate_days: { optimistic: 2, most_likely: 3, pessimistic: 5 }
+
+  - id: "WBS-201"
+    title: "PDU PCB Tasarımı ve Prototip Üretimi"
+    subsystem: "SUB-POWER"
+    satisfies_reqs: ["REQ-PWR-001"]
+    depends_on: ["WBS-100"]
+    estimate_days: { optimistic: 6, most_likely: 10, pessimistic: 18 }
+
+  - id: "WBS-202"
+    title: "Aviyonik IMU & Kontrol Algoritması"
+    subsystem: "SUB-AVIONICS"
+    satisfies_reqs: ["REQ-AV-001"]
+    depends_on: ["WBS-100"]
+    estimate_days: { optimistic: 5, most_likely: 8, pessimistic: 14 }
+
+  - id: "WBS-203"
+    title: "CAN-FD Telemetri Protokol Yığını"
+    subsystem: "SUB-AVIONICS"
+    satisfies_reqs: ["REQ-COM-001"]
+    depends_on: ["WBS-100"]
+    estimate_days: { optimistic: 3, most_likely: 5, pessimistic: 9 }
+
+  - id: "WBS-204"
+    title: "GCS Telemetri Çözücü ve Alarm Paneli"
+    subsystem: "SUB-GCS"
+    satisfies_reqs: ["REQ-GCS-001"]
+    depends_on: ["WBS-100"]
+    estimate_days: { optimistic: 4, most_likely: 6, pessimistic: 10 }
+
+  - id: "WBS-301"
+    title: "SIL Uçuş Simülasyonu Doğrulaması"
+    subsystem: "SUB-QA"
+    satisfies_reqs: ["REQ-AV-001", "REQ-COM-001"]
+    depends_on: ["WBS-202", "WBS-203", "WBS-204"]
+    estimate_days: { optimistic: 3, most_likely: 5, pessimistic: 8 }
+
+  - id: "WBS-302"
+    title: "Donanım Entegrasyonu ve Kütle Ölçümü"
+    subsystem: "SUB-AVIONICS"
+    satisfies_reqs: ["REQ-PWR-001", "REQ-MECH-001"]
+    depends_on: ["WBS-201", "WBS-203"]
+    estimate_days: { optimistic: 2, most_likely: 4, pessimistic: 7 }
+
+  - id: "WBS-400"
+    title: "HIL Tezgâhı Uçtan Uca Kabul Geçidi"
+    subsystem: "SUB-QA"
+    satisfies_reqs: ["REQ-PWR-001", "REQ-COM-001", "REQ-AV-001"]
+    depends_on: ["WBS-301", "WBS-302"]
+    estimate_days: { optimistic: 3, most_likely: 5, pessimistic: 10 }

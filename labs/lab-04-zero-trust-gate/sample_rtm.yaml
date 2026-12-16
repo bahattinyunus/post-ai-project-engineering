@@ -1,0 +1,35 @@
+schema_version: "1.0.0"
+
+gate_policy:
+  min_coverage_pct: 85.0
+  allow_skipped_tests: false
+  max_critical_static_issues: 0
+
+requirements:
+  - id: "REQ-PWR-001"
+    title: "Regüle 5V Aviyonik Güç Beslemesi"
+    normative_level: "SHALL"
+    risk_level: "CRITICAL"
+    verification_method: "HIL_TEST"
+    human_approval_required: true
+
+  - id: "REQ-AV-001"
+    title: "200 Hz IMU Durum Kestirimi"
+    normative_level: "SHALL"
+    risk_level: "CRITICAL"
+    verification_method: "SIL_SIM"
+    human_approval_required: true
+
+  - id: "REQ-COM-001"
+    title: "50 Hz / <= 40 ms Telemetri"
+    normative_level: "SHALL"
+    risk_level: "HIGH"
+    verification_method: "HIL_TEST"
+    human_approval_required: true
+
+  - id: "REQ-GCS-001"
+    title: "200 ms Alarm Üretimi"
+    normative_level: "SHALL"
+    risk_level: "LOW"
+    verification_method: "UNIT_TEST"
+    human_approval_required: false

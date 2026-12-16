@@ -1,0 +1,107 @@
+project:
+  id: "PRJ-UAV-TELEM"
+  name: "Otonom İHA Telemetri & Aviyonik Takvim İkizi"
+  currency: "USD"
+
+tasks:
+  - id: "WBS-100"
+    title: "ICD Sözleşmelerinin Kilitlenmesi"
+    depends_on: []
+    optimistic: 2
+    most_likely: 3
+    pessimistic: 6
+    human_daily_cost_usd: 800
+    bom_cost_usd: 0
+    ai_compute_cost_usd: 120
+
+  - id: "WBS-201"
+    title: "PDU PCB Tasarımı ve Prototip Üretimi"
+    depends_on: ["WBS-100"]
+    optimistic: 7
+    most_likely: 11
+    pessimistic: 20
+    human_daily_cost_usd: 750
+    bom_cost_usd: 4200
+    ai_compute_cost_usd: 180
+
+  - id: "WBS-202"
+    title: "Aviyonik IMU & Kontrol Algoritması"
+    depends_on: ["WBS-100"]
+    optimistic: 5
+    most_likely: 8
+    pessimistic: 15
+    human_daily_cost_usd: 850
+    bom_cost_usd: 600
+    ai_compute_cost_usd: 650
+
+  - id: "WBS-203"
+    title: "CAN-FD Telemetri Protokol Yığını"
+    depends_on: ["WBS-100"]
+    optimistic: 3
+    most_likely: 5
+    pessimistic: 10
+    human_daily_cost_usd: 800
+    bom_cost_usd: 250
+    ai_compute_cost_usd: 320
+
+  - id: "WBS-204"
+    title: "GCS Telemetri Çözücü ve Alarm Paneli"
+    depends_on: ["WBS-100"]
+    optimistic: 4
+    most_likely: 6
+    pessimistic: 11
+    human_daily_cost_usd: 700
+    bom_cost_usd: 0
+    ai_compute_cost_usd: 410
+
+  - id: "WBS-301"
+    title: "SIL Uçuş Simülasyonu Doğrulaması"
+    depends_on: ["WBS-202", "WBS-203", "WBS-204"]
+    optimistic: 3
+    most_likely: 5
+    pessimistic: 9
+    human_daily_cost_usd: 800
+    bom_cost_usd: 0
+    ai_compute_cost_usd: 950
+
+  - id: "WBS-302"
+    title: "Donanım Entegrasyonu ve Kütle Ölçümü"
+    depends_on: ["WBS-201", "WBS-203"]
+    optimistic: 2
+    most_likely: 4
+    pessimistic: 8
+    human_daily_cost_usd: 900
+    bom_cost_usd: 500
+    ai_compute_cost_usd: 100
+
+  - id: "WBS-400"
+    title: "HIL Tezgâhı Uçtan Uca Kabul Geçidi"
+    depends_on: ["WBS-301", "WBS-302"]
+    optimistic: 3
+    most_likely: 5
+    pessimistic: 11
+    human_daily_cost_usd: 1000
+    bom_cost_usd: 300
+    ai_compute_cost_usd: 540
+
+risks:
+  - id: "RSK-SUPPLY-01"
+    description: "Tek-kaynak güç regülatörü çipinde tedarik gecikmesi"
+    probability: 0.25
+    delay_days: 10
+    affected_task: "WBS-201"
+    cost_impact_usd: 1800
+
+  - id: "RSK-HIL-02"
+    description: "HIL testinde EMI/gürültü kaynaklı PCB revizyonu"
+    probability: 0.15
+    delay_days: 7
+    affected_task: "WBS-400"
+    cost_impact_usd: 2500
+
+  - id: "RSK-LLM-03"
+    description: "SIL simülasyon ajanlarında yüksek yeniden deneme compute maliyeti"
+    probability: 0.20
+    delay_days: 2
+    affected_task: "WBS-301"
+    cost_impact_usd: 600

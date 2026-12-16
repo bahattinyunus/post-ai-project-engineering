@@ -1,0 +1,71 @@
+# =============================================================================
+# Spec-as-Code Şablonu (spec.schema.yaml)
+# Post-AI Proje Mühendisliği — Makine Okunabilir Gereksinim & WBS Şeması
+# =============================================================================
+# Bu dosya hem şema referansı hem de yeni projeler için başlangıç şablonudur.
+# Tüm sayısal kısıtlar açık fiziksel birim (unit) içermek zorundadır.
+
+schema_version: "1.0.0"
+
+project:
+  id: "PRJ-001"
+  name: "Örnek Otonom Sistem Projesi"
+  owner: "Sistem Mühendisliği Lideri"
+  constitution_ref: "PROJECT_CONSTITUTION.md"
+  target_release: "v1.0.0"
+
+subsystems:
+  - id: "SUB-AVIONICS"
+    name: "Uçuş Kontrol ve Aviyonik"
+    owner_human: "Aviyonik Lideri"
+    agent_cluster: "embedded-agent-v1"
+  - id: "SUB-POWER"
+    name: "Güç Dağıtım Sistemi (PDU)"
+    owner_human: "Donanım Lideri"
+    agent_cluster: "hw-verification-agent"
+  - id: "SUB-GCS"
+    name: "Yer Kontrol İstasyonu (GCS)"
+    owner_human: "Yazılım Lideri"
+    agent_cluster: "fullstack-agent-v1"
+
+# Gereksinimler: Her gereksinim benzersiz ID, zorunluluk seviyesi (SHALL/SHOULD/MAY),
+# risk sınıfı, ölçülebilir kabul kriteri ve doğrulama yöntemine sahip olmalıdır.
+requirements:
+  - id: "REQ-SYS-001"
+    title: "Telemetri Gecikme Üst Sınırı"
+    statement: "Sistem, uçuş telemetri paketlerini 50 Hz frekansında ve uçtan uca en fazla 40 ms gecikme ile GCS'ye iletmelidir (SHALL)."
+    normative_level: "SHALL"         # SHALL | SHOULD | MAY
+    category: "performance"          # functional | performance | safety | interface | environmental
+    risk_level: "HIGH"               # LOW | MEDIUM | HIGH | CRITICAL
+    subsystem: "SUB-AVIONICS"
+    parent_id: null
+    constraints:
+      - metric: "telemetry_frequency"
+        operator: ">="
+        value: 50
+        unit: "Hz"
+      - metric: "e2e_latency"
+        operator: "<="
+        value: 40
+        unit: "ms"
+    verification:
+      method: "HIL_TEST"             # UNIT_TEST | STATIC_ANALYSIS | SIL_SIM | HIL_TEST | INSPECTION
+      automated_gate: "gate-telemetry-latency"
+      human_approval_required: true
+    icd_refs:
+      - "ICD-TELEM-001"
+
+# İş Kırılım Yapısı (WBS) & Bağımlılık Grafı (DAG)
+work_packages:
+  - id: "WBS-100"
+    title: "Sistem Arayüz Sözleşmelerinin (ICD) Kilitlenmesi"
+    subsystem: "SUB-AVIONICS"
+    satisfies_reqs: ["REQ-SYS-001"]
+    depends_on: []
+    estimate_days:
+      optimistic: 2
+      most_likely: 4
+      pessimistic: 7
+    owner_type: "HYBRID"             # HUMAN | AGENT | HYBRID
+    deliverable: "icd/ICD-TELEM-001.yaml"
+    exit_gate: "icd-guard-pass"

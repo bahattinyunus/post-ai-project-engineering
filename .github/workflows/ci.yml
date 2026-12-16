@@ -1,0 +1,37 @@
+name: Post-AI Verification Gates CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  deterministic-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Gate 1 — Unit & Integration Tests (All 4 Labs)
+        run: python -m unittest discover -s tests -v
+
+      - name: Gate 2 — Lab 01 Living-Spec & WBS Compiler
+        run: python labs/lab-01-living-spec-compiler/compiler.py labs/lab-01-living-spec-compiler/sample_project_spec.yaml
+
+      - name: Gate 3 — Lab 02 Monte-Carlo Schedule Twin
+        run: python labs/lab-02-monte-carlo-twin/simulator.py labs/lab-02-monte-carlo-twin/sample_schedule.yaml --iterations 5000 --seed 42
+
+      - name: Gate 4 — Lab 03 Contract-First ICD Guard
+        run: python labs/lab-03-icd-guard/icd_guard.py labs/lab-03-icd-guard/sample_icd_contract.yaml labs/lab-03-icd-guard/sample_subsystems_valid.yaml
+
+      - name: Gate 5 — Lab 04 Zero-Trust Gatekeeper
+        run: python labs/lab-04-zero-trust-gate/gatekeeper.py labs/lab-04-zero-trust-gate/sample_rtm.yaml labs/lab-04-zero-trust-gate/sample_evidence_pass.json

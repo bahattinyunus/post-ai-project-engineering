@@ -1,0 +1,51 @@
+{
+  "release_candidate": "v1.0.0-rc1",
+  "commit_sha": "a1b2c3d",
+  "code_coverage_pct": 92.4,
+  "skipped_tests": 0,
+  "static_analysis": {
+    "critical_issues": 0,
+    "warnings": 2
+  },
+  "requirement_results": [
+    {
+      "req_id": "REQ-PWR-001",
+      "method": "HIL_TEST",
+      "status": "PASSED",
+      "assertions_count": 14,
+      "human_signoff": {
+        "approved": true,
+        "approver": "dr.ayse.kaya@avionics",
+        "timestamp": "2026-12-16T10:15:00Z"
+      }
+    },
+    {
+      "req_id": "REQ-AV-001",
+      "method": "SIL_SIM",
+      "status": "PASSED",
+      "assertions_count": 48,
+      "human_signoff": {
+        "approved": true,
+        "approver": "m.demir@flight-control",
+        "timestamp": "2026-12-16T10:20:00Z"
+      }
+    },
+    {
+      "req_id": "REQ-COM-001",
+      "method": "HIL_TEST",
+      "status": "PASSED",
+      "assertions_count": 22,
+      "human_signoff": {
+        "approved": true,
+        "approver": "e.yilmaz@systems",
+        "timestamp": "2026-12-16T10:30:00Z"
+      }
+    },
+    {
+      "req_id": "REQ-GCS-001",
+      "method": "UNIT_TEST",
+      "status": "PASSED",
+      "assertions_count": 11
+    }
+  ]
+}

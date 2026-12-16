@@ -1,0 +1,59 @@
+electrical_declarations:
+  - id: "PWR-BUS-5V"
+    provider_impl:
+      subsystem: "SUB-POWER"
+      connector: "JST-GH-4P"
+      voltage_out_v: 5.02
+      max_current_a: 3.5
+      ripple_mv: 28
+      pinout:
+        1: "VCC_5V"
+        2: "VCC_5V"
+        3: "GND"
+        4: "PWR_GOOD_SIG"
+    consumer_impl:
+      subsystem: "SUB-AVIONICS"
+      connector: "JST-GH-4P"
+      peak_current_a: 2.4
+      pinout:
+        1: "VCC_5V"
+        2: "VCC_5V"
+        3: "GND"
+        4: "PWR_GOOD_SIG"
+
+data_declarations:
+  - id: "DATA-TELEM-CAN"
+    provider_impl:
+      subsystem: "SUB-AVIONICS"
+      protocol: "CAN-FD"
+      baud_rate_bps: 2000000
+      publish_rate_hz: 60
+      measured_latency_ms: 11.5
+      fields:
+        - { name: "timestamp_us", type: "uint64" }
+        - { name: "roll_rad", type: "float32" }
+        - { name: "pitch_rad", type: "float32" }
+        - { name: "yaw_rad", type: "float32" }
+        - { name: "battery_v", type: "float32" }
+        - { name: "crc32", type: "uint32" }
+    consumer_impl:
+      subsystem: "SUB-GCS"
+      protocol: "CAN-FD"
+      baud_rate_bps: 2000000
+      parse_latency_ms: 4.0
+      fields:
+        - { name: "timestamp_us", type: "uint64" }
+        - { name: "roll_rad", type: "float32" }
+        - { name: "pitch_rad", type: "float32" }
+        - { name: "yaw_rad", type: "float32" }
+        - { name: "battery_v", type: "float32" }
+        - { name: "crc32", type: "uint32" }
+
+mechanical_declarations:
+  - id: "MECH-BAY-MAIN"
+    consumer_impl:
+      subsystem: "SUB-AVIONICS"
+      mass_g: 215.0
+      dimensions_mm: { x: 112.0, y: 74.0, z: 28.0 }
+      mounting_pattern: "M3-100x60mm"
+      operating_temp_c: { min: -25.0, max: 70.0 }

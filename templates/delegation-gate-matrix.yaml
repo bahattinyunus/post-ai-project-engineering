@@ -1,0 +1,68 @@
+# =============================================================================
+# İnsan-Ajan Yetki ve Doğrulama Geçidi Matrisi (delegation-gate-matrix.yaml)
+# Klasik RACI yerine Post-AI sorumluluk, otonomi seviyesi ve geçit tanımı
+# =============================================================================
+# Otonomi Seviyeleri:
+#   L0: Yalnızca İnsan (Ajan erişimi yok / air-gapped karar)
+#   L1: Ajan Analiz & Öneri (İnsan uygular ve onaylar)
+#   L2: Ajan Taslak Üretir (Deterministik geçit + İnsan onayı zorunlu)
+#   L3: Ajan Otonom Uygular (Deterministik geçit yeterli; insan istisna bazlı)
+
+schema_version: "1.0.0"
+project_id: "PRJ-001"
+
+domains:
+  - id: "DOM-SPEC"
+    name: "Gereksinim ve Sistem Mimarisi (Spec-as-Code)"
+    autonomy_level: "L2"
+    human_accountable: "Baş Sistem Mühendisi"
+    agent_role: "spec-decomposer-agent"
+    deterministic_gates:
+      - "living-spec-compiler (schema + DAG cycle check)"
+    hitl_trigger: "Her SHALL gereksinimi değişikliği"
+    escalation_sla_hours: 4
+
+  - id: "DOM-ICD"
+    name: "Arayüz Kontrol Sözleşmeleri (ICD)"
+    autonomy_level: "L1"
+    human_accountable: "Sistem Entegrasyon Lideri"
+    agent_role: "icd-impact-analyzer"
+    deterministic_gates:
+      - "icd-guard (pinout, power, schema, latency)"
+    hitl_trigger: "Tüm sağlayıcı ve tüketici alt sistem liderlerinin çift onayı"
+    escalation_sla_hours: 2
+
+  - id: "DOM-IMPL-STD"
+    name: "Standart Yazılım / Test / Script Geliştirme"
+    autonomy_level: "L3"
+    human_accountable: "İlgili Alt Sistem Lideri"
+    agent_role: "coding-agent-cluster"
+    deterministic_gates:
+      - "unit-tests (>=90% coverage)"
+      - "static-analysis (0 critical)"
+      - "zero-trust-gatekeeper"
+    hitl_trigger: "Yalnızca HIGH/CRITICAL risk sınıfı veya geçit ihlali"
+    escalation_sla_hours: 8
+
+  - id: "DOM-SAFETY"
+    name: "Emniyet-Kritik Kontrol & Donanım Döngüsü (HIL)"
+    autonomy_level: "L1"
+    human_accountable: "Emniyet ve Doğrulama Mühendisi"
+    agent_role: "test-case-generator-agent"
+    deterministic_gates:
+      - "sil-monte-carlo-1000-runs"
+      - "hil-bench-verification"
+      - "zero-trust-gatekeeper (HITL enforced)"
+    hitl_trigger: "Her sürümde zorunlu çift mühendis imzası"
+    escalation_sla_hours: 1
+
+  - id: "DOM-FINOPS"
+    name: "Tedarik Zinciri & AI FinOps Bütçe Kontrolü"
+    autonomy_level: "L2"
+    human_accountable: "Proje Mühendisi"
+    agent_role: "bom-finops-monitor-agent"
+    deterministic_gates:
+      - "monte-carlo-schedule-twin"
+      - "token-budget-cap-check"
+    hitl_trigger: "Bütçe sapması > %10 veya tek-kaynak parça teslim süresi > 6 hafta"
+    escalation_sla_hours: 12
